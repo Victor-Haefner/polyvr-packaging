@@ -47,6 +47,7 @@ if [ ! -e vcpkg.exe ]; then
 	./bootstrap-vcpkg.sh
 fi
 
+#if [ -e donotrun.txt ]; then
 ./vcpkg.exe integrate install
 #./vcpkg.exe install mimalloc:x64-windows	# being tested
 ./vcpkg.exe install zlib:x64-windows          # find_package(ZLIB REQUIRED)                 target_link_libraries(main PRIVATE ZLIB::ZLIB)
@@ -77,6 +78,7 @@ fi
 cp $vcpkgDir/installed/x64-windows/lib/libxml2.lib $vcpkgDir/installed/x64-windows/lib/xml2.lib #  gettext failes without the file xml2.lib
 #./vcpkg.exe install imgui[core,opengl3-binding,glut-binding]:x64-windows #--recurse
 cp $vcpkgDir/installed/x64-windows/lib/qhull_r.lib $vcpkgDir/installed/x64-windows/lib/qhullstatic_r.lib #  opensg expects qhullstatic_r.lib
+#fi
 
 # when using vcpkg collada
 #cp buildtrees/collada-dom/x64-windows-rel/dom/src/1.4/colladadom141.lib $vcpkgLibDir/
@@ -244,8 +246,24 @@ if [ ! -e ifc/build ]; then
 	mkdir ifc/build
 	cd ifc/build
 	
+	# add those lines for debug symbols
+	#	-DCMAKE_CXX_FLAGS_RELEASE="/O2 /Ob2 /DNDEBUG /Zi" \
+	#	-DCMAKE_SHARED_LINKER_FLAGS_RELEASE="/DEBUG:FULL /OPT:REF /OPT:ICF /INCREMENTAL:NO" \
 	
-	$cmakeExe -G "$GENERATOR" -DCMAKE_TOOLCHAIN_FILE=$vcpkgDir/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows -DCMAKE_BUILD_TYPE=Release -DOCC_INCLUDE_DIR=$incDir/OCE -DOCC_LIBRARY_DIR=$libDir/oce -DUNICODE_SUPPORT=ON -DCOLLADA_SUPPORT=OFF -DBUILD_IFCPYTHON=OFF -DBUILD_EXAMPLES=OFF -DBUILD_SHARED_LIBS=ON -DUSE_IFC4=ON ../cmake
+	MSYS2_ARG_CONV_EXCL='-DCMAKE_CXX_FLAGS_RELEASE=;-DCMAKE_SHARED_LINKER_FLAGS_RELEASE=' \
+	$cmakeExe -G "$GENERATOR" \
+		-DCMAKE_TOOLCHAIN_FILE=$vcpkgDir/scripts/buildsystems/vcpkg.cmake \
+		-DVCPKG_TARGET_TRIPLET=x64-windows \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DOCC_INCLUDE_DIR=$incDir/OCE \
+		-DOCC_LIBRARY_DIR=$libDir/oce \
+		-DUNICODE_SUPPORT=ON \
+		-DCOLLADA_SUPPORT=OFF \
+		-DBUILD_IFCPYTHON=OFF \
+		-DBUILD_EXAMPLES=OFF \
+		-DBUILD_SHARED_LIBS=ON \
+		-DUSE_IFC4=ON \
+		../cmake
 	$cmakeExe --build . --config Release
 
 	d_inc=$incDir/IFC/
