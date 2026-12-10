@@ -110,7 +110,7 @@ fi
 if [ $JOB == "ALL" ] || [ $JOB == "OCE" ]; then
 cd $DIR
 if [ ! -e oce/.git ]; then
-  su $SUDO_USER -c "git clone https://github.com/Victor-Haefner/oce.git $DIR/oce"
+  su $SUDO_USER -c "git clone --branch oce/patches https://github.com/tpaviot/oce $DIR/oce"
 fi
 
 # compile OCE
@@ -118,7 +118,7 @@ cd $DIR
 if [ ! -e oce/build ]; then
   su $SUDO_USER -c "mkdir oce/build"
   cd oce/build
-  cmake .. && make -j4
+  cmake .. -DBUILD_MODULE_Draw=OFF -DUSE_TK=OFF -DBUILD_MODULE_Visualization=OFF -DUSE_VTK=OFF && make -j4
 fi
 fi
 
@@ -126,7 +126,7 @@ fi
 if [ $JOB == "ALL" ] || [ $JOB == "IFC" ]; then
 cd $DIR
 if [ ! -e IFC/.git ]; then
-  su $SUDO_USER -c "git clone https://github.com/Victor-Haefner/IfcOpenShell.git $DIR/IFC"
+  su $SUDO_USER -c "git clone --branch v0.9.0 https://github.com/IfcOpenShell/IfcOpenShell.git $DIR/IFC"
 fi
 
 # compile IFC
@@ -134,7 +134,7 @@ cd $DIR
 if [ ! -e IFC/build ]; then
   su $SUDO_USER -c "mkdir IFC/build"
   cd IFC/build
-  cmake ../cmake -DUSE_IFC4=ON -DOCC_LIBRARY_DIR=/usr/lib/OCE/ -DOCC_INCLUDE_DIR=/usr/include/OCE -DCOLLADA_SUPPORT=0 -DBUILD_IFCPYTHON=0 && make -j4
+  cmake ../cmake -DOCC_LIBRARY_DIR=/usr/lib/OCE/ -DOCC_INCLUDE_DIR=/usr/include/OCE -DBUILD_SHARED_LIBS=ON -DBUILD_IFCGEOM=ON -DBUILD_IFCPYTHON=OFF -DBUILD_IFCAPI=OFF -DBUILD_CONVERT=OFF -DBUILD_EXAMPLES=OFF -DBUILD_GEOMSERVER=OFF -DBUILD_BONSAIVIEWER=OFF -DWITH_OPENCASCADE=ON -DWITH_CGAL=OFF -DWITH_MANIFOLD=OFF -DCOLLADA_SUPPORT=OFF -DGLTF_SUPPORT=OFF -DUSD_SUPPORT=OFF -DBUILD_ONLY_COMMON_SCHEMAS=ON && make -j4
 fi
 fi
 

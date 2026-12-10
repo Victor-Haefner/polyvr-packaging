@@ -49,18 +49,13 @@ gzip --best $root/usr/share/doc/$root/changelog.Debian
 d_usr=$root/usr/
 d_lib=$root/usr/lib/IFC/
 d_inc=$root/usr/include/IFC/
-d_inc_p=$root/usr/include/IFC/ifcparse
-d_inc_g=$root/usr/include/IFC/ifcgeom
 mkdir -p $d_lib
 mkdir -p $d_inc
-mkdir -p $d_inc_p
-mkdir -p $d_inc_g
 
-cp IFC/src/ifcgeom/*.h $d_inc_g/
-cp IFC/src/ifcparse/*.h $d_inc_p/
-find IFC -name "*.a" -exec cp {} $d_lib \;
-find $d_lib -name "*.a" -exec chrpath -d {} \; # remove rpaths
-find $d_lib -name "*.a" -exec objcopy --strip-debug --strip-unneeded {} {} \; # unstrip libs
+rsync -av --include='*/' --include='*.h' --include='*.hpp' --exclude='*' IFC/src/ "$d_inc/"
+find IFC -name "*.so*" -exec cp {} $d_lib \;
+find $d_lib -name "*.so*" -exec chrpath -d {} \; # remove rpaths
+find $d_lib -name "*.so*" -exec objcopy --strip-debug --strip-unneeded {} {} \; # unstrip libs
 find $d_usr -type f -exec chmod 644 {} \;
 
 chown -R root $root
