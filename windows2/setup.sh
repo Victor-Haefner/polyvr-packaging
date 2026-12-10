@@ -219,7 +219,7 @@ if [ ! -e oce/build ]; then
 	mkdir $tmpOCE/oce/build
 	cd $tmpOCE/oce/build
 	
-	$cmakeExe -G "$GENERATOR" -DCMAKE_TOOLCHAIN_FILE=$vcpkgDir/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows -DCMAKE_BUILD_TYPE=Release -DOCE_VISUALISATION=OFF -DOCE_DISABLE_TKSERVICE_FONT=ON ..
+	$cmakeExe -G "$GENERATOR" -DCMAKE_TOOLCHAIN_FILE=$vcpkgDir/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_MANIFEST_MODE=OFF -DCMAKE_BUILD_TYPE=Release -DBUILD_MODULE_Draw=OFF -DUSE_TK=OFF -DBUILD_MODULE_Visualization=OFF -DUSE_VTK=OFF  ..
 	$cmakeExe --build . --config Release
 	
 	cd $DIR/repositories
@@ -231,11 +231,17 @@ if [ ! -e oce/build ]; then
 	mkdir -p $libDir/oce
 
 	cd $DIR/repositories/oce
-	cp -R inc/* $d_inc/
-	cp src/*/*.h $d_inc/
-	cp src/*/*.hxx $d_inc/
-	cp src/*/*.lxx $d_inc/
-	cp -r build/bin/Release/* $libDir/oce/
+	cp -R build/inc/* $d_inc/
+	find src -type f \( \
+		-name '*.h' -o \
+		-name '*.hxx' -o \
+		-name '*.lxx' -o \
+		-name '*.pxx' \
+		\) -exec cp -t $d_inc/ {} +
+	
+	
+	cp -r build/win64/vc14/bin/* "$libDir/oce/"
+	cp -r build/win64/vc14/lib/* "$libDir/oce/"
 fi
 
 # ------------------------------------- compile IFC ----------------------------------------
@@ -261,21 +267,37 @@ if [ ! -e ifc/build ]; then
 		-DCOLLADA_SUPPORT=OFF \
 		-DBUILD_IFCPYTHON=OFF \
 		-DBUILD_EXAMPLES=OFF \
+		-DBUILD_IFCAPI=OFF \
+		-DBUILD_CONVERT=OFF \
+		-DBUILD_GEOMSERVER=OFF \
+		-DBUILD_BONSAIVIEWER=OFF \
+		-DWITH_MANIFOLD=OFF \
+		-DGLTF_SUPPORT=OFF \
+		-DWITH_CGAL=OFF \
+		-DUSD_SUPPORT=OFF \
 		-DBUILD_SHARED_LIBS=ON \
-		-DUSE_IFC4=ON \
+		-DBUILD_IFCGEOM=ON \
+		-DWITH_OPENCASCADE=ON \
+		-DCMAKE_SHARED_LINKER_FLAGS="bcrypt.lib" \
+		-DBUILD_ONLY_COMMON_SCHEMAS=ON \
 		../cmake
 	$cmakeExe --build . --config Release
 
 	d_inc=$incDir/IFC/
-	mkdir -p $d_inc/ifcparse
+	mkdir -p $d_inc/ifcparse/schemas
 	mkdir -p $d_inc/ifcgeom
 	mkdir -p $d_inc/ifcconvert
+	mkdir -p $d_inc/plugin
 	mkdir -p $libDir/ifc
 	
-	cp Release/Ifc* $libDir/ifc/
+	cp ifcgeom/Release/* $libDir/ifc/
+	cp ifcparse/Release/* $libDir/ifc/
+	cp plugin/Release/* $libDir/ifc/
+	
 	cp -p ../src/ifcparse/*.h $d_inc/ifcparse/
 	cp -p ../src/ifcgeom/*.h $d_inc/ifcgeom/
 	cp -p ../src/ifcconvert/*.h $d_inc/ifcconvert/
+	cp -p ../src/plugin/*.h $d_inc/plugin/
 fi
 
 # ------------------------------------- compile DWG ----------------------------------------
